@@ -1,0 +1,16 @@
+[options]
+mode prove
+depth 20
+
+[engines]
+smtbmc boolector
+
+[script]
+read -formal rtl/thruster_sequencer.v
+read -formal formal/thruster_formal.sv
+
+prep -top thruster_formal
+
+[files]
+rtl/thruster_sequencer.v
+formal/thruster_formal.sv
