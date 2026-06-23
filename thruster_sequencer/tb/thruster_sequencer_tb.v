@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 
-module thruster_tb;
+module thruster_sequencer_tb;
 
 reg clk;
 reg rst;
@@ -12,7 +12,8 @@ wire valve_b;
 wire done;
 wire fault;
 
-thruster_sequencer DUT(
+// DUT
+thruster_sequencer dut (
     .clk(clk),
     .rst(rst),
     .start(start),
@@ -23,26 +24,36 @@ thruster_sequencer DUT(
     .fault(fault)
 );
 
+// Clock generation: 10 ns period
 always #5 clk = ~clk;
 
-initial
-begin
+initial begin
     $dumpfile("thruster.vcd");
-    $dumpvars(0,thruster_tb);
+    $dumpvars(0, thruster_sequencer_tb);
 
-    clk = 0;
-    rst = 1;
-    start = 0;
-    emergency_stop = 0;
+    // Initialize signals
+    clk = 1'b0;
+    rst = 1'b1;
+    start = 1'b0;
+    emergency_stop = 1'b0;
 
-    #20 rst = 0;
+    // Apply reset
+    #20;
+    rst = 1'b0;
 
-    #20 start = 1;
-    #10 start = 0;
+    // Start sequence
+    #20;
+    start = 1'b1;
 
+    #10;
+    start = 1'b0;
+
+    // Wait for normal completion
     #150;
 
-    emergency_stop = 1;
+    // Trigger emergency stop
+    emergency_stop = 1'b1;
+
     #20;
 
     $finish;
